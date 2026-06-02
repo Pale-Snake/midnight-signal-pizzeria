@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
@@ -63,21 +63,10 @@ h1 {
     text-align: left;
 }
 
-#statusText {
-    bottom: 10px;
-}
-
-#powerText {
-    bottom: 40px;
-}
-
-#timeText {
-    bottom: 70px;
-}
-
-#doorText {
-    bottom: 100px;
-}
+#statusText { bottom: 10px; }
+#powerText { bottom: 40px; }
+#timeText { bottom: 70px; }
+#doorText { bottom: 100px; }
 
 #animatronicWarning {
     position: absolute;
@@ -141,6 +130,33 @@ h1 {
     display: none;
     opacity: 0.86;
     filter: brightness(0.72) contrast(1.25) drop-shadow(0 0 22px rgba(180, 0, 0, 0.45));
+}
+
+#animatronicImage.moving {
+    display: block;
+    animation: stalkAcross 7.5s linear forwards;
+}
+
+@keyframes stalkAcross {
+    0% {
+        right: -80px;
+        opacity: 0;
+        filter: brightness(0.4) contrast(1.4);
+    }
+
+    20% {
+        opacity: 0.65;
+    }
+
+    70% {
+        opacity: 0.9;
+    }
+
+    100% {
+        right: 10%;
+        opacity: 0.95;
+        filter: brightness(0.72) contrast(1.25) drop-shadow(0 0 22px rgba(180, 0, 0, 0.45));
+    }
 }
 
 button {
@@ -207,10 +223,6 @@ let power = 100;
 let timeLeft = 60;
 let gameOver = false;
 
-const animatronic = {
-    location: "Dining Hall"
-};
-
 const route = [
     "Dining Hall",
     "Arcade",
@@ -219,6 +231,16 @@ const route = [
     "Office"
 ];
 
+const spawnRooms = [
+    "Dining Hall",
+    "Arcade",
+    "Play Area"
+];
+
+const animatronic = {
+    location: getRandomSpawnRoom()
+};
+
 const cameraClasses = {
     "Office": "",
     "Dining Hall": "dining",
@@ -226,6 +248,11 @@ const cameraClasses = {
     "Play Area": "play",
     "Vent": "vent"
 };
+
+function getRandomSpawnRoom() {
+    let randomIndex = Math.floor(Math.random() * spawnRooms.length);
+    return spawnRooms[randomIndex];
+}
 
 function changeCamera(name) {
     if (gameOver) return;
@@ -255,6 +282,7 @@ function updateDisplay() {
 
     warning.style.display = "none";
     animatronicImage.style.display = "none";
+    animatronicImage.classList.remove("moving");
     cameraVisual.className = cameraClasses[currentCamera];
 
     if (currentCamera === "Office") {
@@ -264,6 +292,9 @@ function updateDisplay() {
             text = "Warning: movement detected.";
             warning.style.display = "block";
             animatronicImage.style.display = "block";
+            animatronicImage.classList.remove("moving");
+            void animatronicImage.offsetWidth;
+            animatronicImage.classList.add("moving");
         } else {
             text = "Area clear.";
         }
@@ -348,7 +379,7 @@ function restartGame() {
     power = 100;
     timeLeft = 60;
     gameOver = false;
-    animatronic.location = "Dining Hall";
+    animatronic.location = getRandomSpawnRoom();
     updateDisplay();
 }
 
