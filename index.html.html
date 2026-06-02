@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Midnight Signal Pizzeria</title>
+
+<style>
+body {
+    background: #090909;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 20px;
+}
+
+#game {
+    width: 800px;
+    margin: auto;
+}
+
+#screen {
+    width: 800px;
+    height: 450px;
+    border: 3px solid white;
+    background: radial-gradient(circle, #333, #050505);
+    position: relative;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
+
+#screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.04),
+        rgba(255,255,255,0.04) 2px,
+        transparent 2px,
+        transparent 8px
+    );
+    pointer-events: none;
+}
+
+.camera-label {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 24px;
+}
+
+.status {
+    position: absolute;
+    left: 10px;
+    font-size: 18px;
+}
+
+#statusText {
+    bottom: 10px;
+}
+
+#powerText {
+    bottom: 40px;
+}
+
+#timeText {
+    bottom: 70px;
+}
+
+#doorText {
+    bottom: 100px;
+}
+
+#animatronicWarning {
+    position: absolute;
+    top: 160px;
+    left: 0;
+    width: 100%;
+    font-size: 40px;
+    color: red;
+    display: none;
+}
+
+button {
+    margin: 5px;
+    padding: 10px 14px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.danger {
+    color: red;
+}
+
+.safe {
+    color: lightgreen;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Midnight Signal Pizzeria</h1>
+
+<div id="game">
+
+    <div id="screen">
+        <div class="camera-label" id="cameraName">Office</div>
+
+        <div id="animatronicWarning">ANIMATRONIC DETECTED</div>
+
+        <div class="status" id="doorText">Door: Open</div>
+        <div class="status" id="timeText">Time: 60</div>
+        <div class="status" id="powerText">Power: 100%</div>
+        <div class="status" id="statusText">Monitoring...</div>
+    </div>
+
+    <div>
+        <button onclick="changeCamera('Office')">Office</button>
+        <button onclick="changeCamera('Dining Hall')">CAM 1</button>
+        <button onclick="changeCamera('Arcade')">CAM 2</button>
+        <button onclick="changeCamera('Play Area')">CAM 3</button>
+        <button onclick="changeCamera('Vent')">CAM 4</button>
+        <button onclick="toggleDoor()">Toggle Door</button>
+        <button onclick="restartGame()">Restart</button>
+    </div>
+
+</div>
+
+<script>
+let currentCamera = "Office";
+let doorClosed = false;
+let power = 100;
+let timeLeft = 60;
+let gameOver = false;
+
+const animatronic = {
+    location: "Dining Hall"
+};
+
+const route = [
+    "Dining Hall",
+    "Arcade",
+    "Play Area",
+    "Vent",
+    "Office"
+];
+
+function changeCamera(name) {
+    if (gameOver) return;
+
+    currentCamera = name;
+    updateDisplay();
+}
+
+function toggleDoor() {
+    if (gameOver) return;
+
+    if (power <= 0) {
+        doorClosed = false;
+        updateDisplay();
+        return;
+    }
+
+    doorClosed = !doorClosed;
+    updateDisplay();
+}
+
+function updateDisplay() {
+    let text = "";
+    let warning = document.getElementById("animatronicWarning");
+
+    warning.style.display = "none";
+
+    if (currentCamera === "Office") {
+        text = "You are in the security office.";
+    } else {
+        if (animatronic.location === currentCamera) {
+            text = "Warning: movement detected.";
+            warning.style.display = "block";
+        } else {
+            text = "Area clear.";
+        }
+    }
+
+    if (power <= 0) {
+        text = "The power is out. You are defenseless.";
+    }
+
+    document.getElementById("cameraName").innerText = currentCamera;
+    document.getElementById("statusText").innerText = text;
+    document.getElementById("powerText").innerText = "Power: " + power + "%";
+    document.getElementById("timeText").innerText = "Time: " + timeLeft;
+    document.getElementById("doorText").innerText = "Door: " + (doorClosed ? "Closed" : "Open");
+}
+
+function moveAnimatronic() {
+    if (gameOver) return;
+
+    let currentIndex = route.indexOf(animatronic.location);
+
+    if (currentIndex < route.length - 1) {
+        animatronic.location = route[currentIndex + 1];
+    }
+
+    if (animatronic.location === "Office") {
+        if (doorClosed && power > 0) {
+            alert("The animatronic hit the closed door and retreated!");
+            animatronic.location = "Dining Hall";
+        } else {
+            endGame("GAME OVER - The animatronic reached the office.");
+        }
+    }
+
+    updateDisplay();
+}
+
+function drainPower() {
+    if (gameOver) return;
+
+    if (doorClosed) {
+        power -= 5;
+    } else {
+        power -= 1;
+    }
+
+    if (power <= 0) {
+        power = 0;
+        doorClosed = false;
+    }
+
+    updateDisplay();
+}
+
+function countdown() {
+    if (gameOver) return;
+
+    timeLeft--;
+
+    if (timeLeft <= 0) {
+        winGame();
+    }
+
+    updateDisplay();
+}
+
+function endGame(message) {
+    gameOver = true;
+    alert(message);
+    document.getElementById("statusText").innerText = "Game over. Press Restart to try again.";
+}
+
+function winGame() {
+    gameOver = true;
+    alert("You survived the night!");
+    document.getElementById("statusText").innerText = "You survived. Press Restart to play again.";
+}
+
+function restartGame() {
+    currentCamera = "Office";
+    doorClosed = false;
+    power = 100;
+    timeLeft = 60;
+    gameOver = false;
+    animatronic.location = "Dining Hall";
+    updateDisplay();
+}
+
+setInterval(moveAnimatronic, 8000);
+setInterval(drainPower, 3000);
+setInterval(countdown, 1000);
+
+updateDisplay();
+</script>
+
+</body>
+</html>
